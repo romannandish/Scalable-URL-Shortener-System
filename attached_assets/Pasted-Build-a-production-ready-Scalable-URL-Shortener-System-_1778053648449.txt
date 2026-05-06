@@ -1,0 +1,115 @@
+Build a production-ready "Scalable URL Shortener System" and prepare it for GitHub deployment.
+
+Tech Stack:
+
+* Backend: Node.js + Express.js
+* Database: MongoDB (Mongoose)
+* Frontend: React.js (simple UI)
+* Optional: Redis (for caching)
+
+Core Features:
+
+1. URL Shortening API
+
+* POST /api/shorten
+* Input: long URL
+* Output: short URL
+* Use nanoid or Base62 for shortCode generation
+* Ensure uniqueness
+
+2. Redirection API (High Performance)
+
+* GET /:shortCode
+* Redirect instantly to original URL
+* Optimize for <150ms latency
+
+3. Analytics API
+
+* GET /api/analytics/:shortCode
+  Return:
+* total clicks
+* timestamps
+* optional metadata (IP, user-agent)
+
+4. Database Schema (Mongoose)
+   Fields:
+
+* originalUrl
+* shortCode (unique, indexed)
+* clicks
+* createdAt
+* analytics array
+
+5. Performance Optimization
+
+* Add MongoDB indexing on shortCode
+* Use .lean() queries
+* Add Redis caching (shortCode → originalUrl)
+* Reduce DB calls for frequent redirects
+
+6. High Concurrency Handling
+
+* Non-blocking async/await
+* Efficient routing
+* Proper error handling
+* Scalable structure
+
+7. Frontend UI (React)
+
+* Input box to shorten URL
+* Display short URL
+* Analytics page
+
+8. Project Structure
+   backend/
+   controllers/
+   routes/
+   models/
+   services/
+   frontend/
+   components/
+   pages/
+
+9. Environment Variables
+
+* MONGO_URI
+* BASE_URL
+* REDIS_URL (optional)
+
+10. README.md (VERY IMPORTANT)
+    Generate a professional README including:
+
+* Project title: Scalable URL Shortener System
+* Features (low latency, analytics, scalability)
+* Tech stack
+* Architecture explanation
+* API endpoints
+* Performance metrics:
+
+  * <150ms redirect latency
+  * 35% query optimization via indexing
+* Setup instructions
+* Example API requests
+
+11. GitHub Preparation
+
+* Initialize git repo
+* Add .gitignore (node_modules, .env)
+* Create initial commit
+
+12. FINAL STEP (IMPORTANT)
+    Ask user:
+    "Please provide your GitHub repository URL"
+
+Then generate commands like:
+git remote add origin <repo-link>
+git branch -M main
+git push -u origin main
+
+Do NOT assume credentials—just output commands for user to run.
+
+13. Code Quality
+
+* Clean modular structure
+* Comments for important logic
+* Production-ready practices

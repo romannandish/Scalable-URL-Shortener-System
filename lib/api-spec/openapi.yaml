@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Scalable URL Shortener API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: urls
+    description: URL shortening operations
+  - name: analytics
+    description: Analytics operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,106 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /shorten:
+    post:
+      operationId: createShortUrl
+      tags: [urls]
+      summary: Create a short URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShortUrlBody"
+      responses:
+        "201":
+          description: Short URL created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShortUrl"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /urls:
+    get:
+      operationId: listUrls
+      tags: [urls]
+      summary: List all shortened URLs
+      responses:
+        "200":
+          description: List of shortened URLs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShortUrl"
+
+  /urls/{shortCode}:
+    delete:
+      operationId: deleteUrl
+      tags: [urls]
+      summary: Delete a shortened URL
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics/{shortCode}:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get analytics for a short URL
+      parameters:
+        - name: shortCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [analytics]
+      summary: Get overall system statistics
+      responses:
+        "200":
+          description: System stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +138,120 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    CreateShortUrlBody:
+      type: object
+      properties:
+        originalUrl:
+          type: string
+        customCode:
+          type: ["string", "null"]
+      required:
+        - originalUrl
+
+    ShortUrl:
+      type: object
+      properties:
+        id:
+          type: integer
+        originalUrl:
+          type: string
+        shortCode:
+          type: string
+        clicks:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - originalUrl
+        - shortCode
+        - clicks
+        - createdAt
+
+    ClickEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        shortCode:
+          type: string
+        clickedAt:
+          type: string
+        ipAddress:
+          type: ["string", "null"]
+        userAgent:
+          type: ["string", "null"]
+        referer:
+          type: ["string", "null"]
+      required:
+        - id
+        - shortCode
+        - clickedAt
+
+    Analytics:
+      type: object
+      properties:
+        shortCode:
+          type: string
+        originalUrl:
+          type: string
+        totalClicks:
+          type: integer
+        createdAt:
+          type: string
+        recentClicks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClickEvent"
+        clicksByDay:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyClickCount"
+      required:
+        - shortCode
+        - originalUrl
+        - totalClicks
+        - createdAt
+        - recentClicks
+        - clicksByDay
+
+    DailyClickCount:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+      required:
+        - date
+        - count
+
+    SystemStats:
+      type: object
+      properties:
+        totalUrls:
+          type: integer
+        totalClicks:
+          type: integer
+        topUrls:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShortUrl"
+        clicksLast24h:
+          type: integer
+        clicksLast7d:
+          type: integer
+      required:
+        - totalUrls
+        - totalClicks
+        - topUrls
+        - clicksLast24h
+        - clicksLast7d
